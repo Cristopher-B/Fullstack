@@ -20,6 +20,8 @@ app.set("port", process.env.PORT || 3000) // si no hay variable de entorno PORT,
 
 
 // Rutas
+app.get("/",(req,res)=>res.status(200).json({msg:"Bienvenido a la API de veterinarios"}))
+
 app.use("/api",routerVeterinarios)
 
 // Exportar la instancia de express por medio de app

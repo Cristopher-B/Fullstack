@@ -39,7 +39,7 @@ const veterinarioSchema = new Schema(
         },
         status: {
             type: Boolean,
-            default: null
+            default: true
         },
         token: {
             type: String,
@@ -47,7 +47,7 @@ const veterinarioSchema = new Schema(
         },
         confirmarEmail: {
             type: Boolean,
-            default: true
+            default: false
         },
         rol: {
             type: String,
@@ -73,10 +73,10 @@ veterinarioSchema.methods.matchPassword = async function (passwordUser) {
 }
 
 // Metodo para crear un token (OTP) para el correo no JWT
-veterinarioSchema.methods.createToken = function () {
-    const token = randomBytes(20).toString('hex')
-    this.token = token
-    return token
+veterinarioSchema.methods.createToken= function(){
+    const tokenGenerado = randomBytes(2).toString('hex').toUpperCase()
+    this.token = tokenGenerado
+    return tokenGenerado
 }
 
 export default model('Veterinario', veterinarioSchema)
