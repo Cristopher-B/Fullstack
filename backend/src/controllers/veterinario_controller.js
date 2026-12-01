@@ -75,88 +75,103 @@ const confirmarMail = async (req, res) =>{
 }
 
 // Recuperar contraseña
-const recuperarPassword = async (req, res) =>{
-    try{
-        // Paso 1
-            // Pedir correo
-        const {email} = req.body
-        
-        // Paso 2
-            // Validar que envie un correo
-        if (!email) return res.status(404).json({msg: "Debes ingresar un correo"})
-            // Validar correo en BD
-        const veterinarioBD = await Veterinario.findOne({ email })
-        if (!veterinarioBD) return res.status(404).json({msg: "El usuario no se encuentra registrado"})
-        
-        // Paso 3
-            // crear token
-        const token = veterinarioBD.createToken()
-        veterinarioBD.token = token
-
-            // Enviar correo
-        await sendMailToRecoveryPassword(email, token)
-
-            // Guardar en BD
-        await veterinarioBD.save()
-        
-        // Paso 4
-        res.status(200).json({msg: "Revisa tu correo electrónico para reestablecer tu contraseña"})
-
-    }catch (error){
-        console.log(error)
-    }
-}
-
-const comprobarTokenPassword = async (req, res) =>{
-    try{
-        // Paso 1
-        const {token} = req.params
-
-        // Paso 2
-        const veterinarioBD = await Veterinario.findOne({token})
-        if(veterinarioBD?.token !== token) return res.status(404).json({msg: "Lo sentimos, no se puede validar la cuenta"})
-        
-        // Paso 3
-
-        // Paso 4
-        res.status(200).json({msg: "Token confirmado, pudes crear tu nuevo password"})
-
-    }catch (error){
-        console.log(error)
-    }
-}
-
-const crearNuevoPassword = async (req, res) =>{
+const recuperarPassword = async (req, res) => {
     try {
-        // Paso 1
-        const {password, confirmarPassword} = req.body
-        const {token} = req.params
+        // Paso 1: Pedir correo
+        const { email } = req.body;
 
-        // Paso 2
-            // Campos vacios
-        if (Object.values(req.body).includes("")) return res.status(404).json({msg: "Ingresa una contraseña"})
-            // password es igual a confirmarPassword
-        if (password !== confirmarPassword) return res.status(404).json({msg: "Las contraseñas no coinciden"})
-            // Token en BD
-        const veterinarioBD = await Veterinario.findOne({token})
-        if(veterinarioBD?.token !== token) return res.status(404).json({msg: "Token invalido"})
-            
-        // Paso 3
-            // Cambiar token y password en BD
-        veterinarioBD.token= null 
-        // Cifrar password
-        veterinarioBD.password = await veterinarioBD.encryptPassword(password)
+        // Paso 2: Validar que envíe un correo
+        if (!email || email.trim() === "") {
+            return res.status(400).json({ msg: "Debes ingresar un correo" });
+        }
 
-        // Guardar en BD
-        await veterinarioBD.save()
+        // Validar correo en BD
+        const veterinarioBD = await Veterinario.findOne({ email: email.toLowerCase().trim() });
+        if (!veterinarioBD) {
+            return res.status(404).json({ msg: "El usuario no se encuentra registrado" });
+        }
 
-        // Paso 4
-        res.status(200).json({msg: "Contraseña reestablecida"})
+        // Paso 3: Crear token y guardar antes de enviar el correo
+        const token = veterinarioBD.createToken();
+        veterinarioBD.token = token;
+        await veterinarioBD.save();
 
-    } catch (error){
-        console.log(error)
+        // Enviar correo
+        await sendMailToRecoveryPassword(email, token);
+
+        // Paso 4: Responder al cliente
+        return res.status(200).json({ msg: "Revisa tu correo electrónico para restablecer tu contraseña" });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ msg: "Error en el servidor al procesar la solicitud" });
     }
-}
+};
+
+const comprobarTokenPassword = async (req, res) => {
+    try {
+        // Paso 1: Obtener token de los parámetros
+        const { token } = req.params;
+
+        // Paso 2: Validar existencia del token y del usuario
+        if (!token) {
+            return res.status(400).json({ msg: "Token no proporcionado" });
+        }
+
+        const veterinarioBD = await Veterinario.findOne({ token });
+        if (!veterinarioBD) {
+            return res.status(404).json({ msg: "Lo sentimos, el token no es válido o ya expiró" });
+        }
+
+        // Paso 4: Confirmar validez
+        return res.status(200).json({ msg: "Token confirmado, puedes crear tu nuevo password" });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ msg: "Error en el servidor al comprobar el token" });
+    }
+};
+
+const crearNuevoPassword = async (req, res) => {
+    try {
+        // Paso 1: Obtener datos del body y params
+        const { password, confirmarPassword } = req.body;
+        const { token } = req.params;
+
+        // Paso 2: Validar campos vacíos explícitamente
+        if (!password || !confirmarPassword || password.trim() === "" || confirmarPassword.trim() === "") {
+            return res.status(400).json({ msg: "Todos los campos son obligatorios" });
+        }
+
+        // Validar coincidencia de contraseñas
+        if (password !== confirmarPassword) {
+            return res.status(400).json({ msg: "Las contraseñas no coinciden" });
+        }
+
+        // Validar token en BD
+        if (!token) {
+            return res.status(400).json({ msg: "Token no proporcionado" });
+        }
+
+        const veterinarioBD = await Veterinario.findOne({ token });
+        if (!veterinarioBD) {
+            return res.status(404).json({ msg: "Token inválido o expirado" });
+        }
+
+        // Paso 3: Invalidar token, cifrar nuevo password y guardar
+        veterinarioBD.token = null;
+        veterinarioBD.password = await veterinarioBD.encryptPassword(password);
+        await veterinarioBD.save();
+
+        // Paso 4: Responder al cliente
+        return res.status(200).json({ msg: "Contraseña restablecida correctamente" });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ msg: "Error en el servidor al cambiar la contraseña" });
+    }
+};
+
 
 // Exportación nombrada
 export {
