@@ -19,7 +19,7 @@ export const Register = () => {
 
     // Cors - Conexion con el backend
     const registerUser = async (dataForm) => {
-        const url = `http://localhost:5000/api/registro`
+        const url = `${import.meta.env.VITE_BACKEND_URL}/registro`
         await fetchDataBackend(url, dataForm, "POST")
     }
 

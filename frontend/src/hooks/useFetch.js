@@ -42,7 +42,7 @@ export function useFetch() {
             toast.error(error.response?.data?.mesg || "Ocurrió un error inesperado")
             console.log(error)
         }
-        // cambiear el estado del loading a false, sea correcto o erroneo, para que el usuario pueda volver a hacer otra solicitud
+        // cambiar el estado del loading a false, sea correcto o erroneo, para que el usuario pueda volver a hacer otra solicitud
         finally {
             setLoading(false)
         }
