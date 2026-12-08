@@ -1,5 +1,5 @@
 import {Router} from 'express'
-import {registro, confirmarMail, recuperarPassword, comprobarTokenPassword, crearNuevoPassword} from '../controllers/veterinario_controller.js'
+import {registro, confirmarMail, recuperarPassword, comprobarTokenPassword, crearNuevoPassword, login} from '../controllers/veterinario_controller.js'
 
 const router = Router()
 
@@ -13,5 +13,8 @@ router.post('/recuperarpassword', recuperarPassword)
 router.get('/recuperarpassword/:token', comprobarTokenPassword)
 
 router.post('/nuevopassword/:token', crearNuevoPassword)
+
+// Ruta al login
+router.post('/veterinario/login', login)
 
 export default router

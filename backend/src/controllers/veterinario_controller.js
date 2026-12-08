@@ -172,6 +172,47 @@ const crearNuevoPassword = async (req, res) => {
     }
 };
 
+const login = async(req, res)=>{
+    try{
+        // Paso 1
+        const {email, password} = req.body
+        
+        // Paso 2
+        
+            // Campos vacios
+        if (Object.values(req.body).includes("")) {
+            return res.status(400).json({ msg: "Debe llenar todos los campos" })
+        }
+
+            // Correo en la base de datos
+        const veterinarioBD = await Veterinario.findOne({ email })
+        if (!veterinarioBD) {
+            return res.status(404).json({ msg: "El usuario no se encuentra registrado" })
+        }
+
+            // Comprobar que este verificado el correo
+        if(!veterinarioBD.confirmarEmail) {
+            return res.status(403).json({msg: "Debes verificar tu cuenta antes de iniciar sesion"})
+        }
+        
+            // La contraseña coincide
+        const verificarPassword= await veterinarioBD.matchPassword(password)
+        if(!verificarPassword) {
+            return res.status(401).json({msg: "El password no es correcto"})
+        }
+
+        // Paso 3
+        const {nombre, apellido, direccion, telefono, _id, rol} = veterinarioBD
+
+        // Paso 4
+        res.status(200).json({
+            rol, nombre, apellido, direccion, telefono, _id, email:veterinarioBD.email
+        })
+
+    }catch(error){
+        res.status(500).json({msg:`Error en el servidor - ${error}`})
+    }
+}
 
 // Exportación nombrada
 export {
@@ -179,5 +220,6 @@ export {
     confirmarMail,
     recuperarPassword,
     comprobarTokenPassword,
-    crearNuevoPassword
+    crearNuevoPassword,
+    login
 }
