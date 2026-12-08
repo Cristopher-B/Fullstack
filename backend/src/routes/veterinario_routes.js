@@ -1,12 +1,14 @@
 import {Router} from 'express'
-import {registro, confirmarMail, recuperarPassword, comprobarTokenPassword, crearNuevoPassword, login} from '../controllers/veterinario_controller.js'
+import {registro, confirmarMail, recuperarPassword, comprobarTokenPassword, crearNuevoPassword, login, perfil} from '../controllers/veterinario_controller.js'
+import { verificarTokenJWT } from '../middlewares/JWT.js'
 
 const router = Router()
 
+// Rutas públicas
 router.post('/registro',registro)
 
 router.get('/confirmar/:token', confirmarMail)
-//http://localhost:3000/api/confirmar/1234
+    //http://localhost:3000/api/confirmar/1234
 
 router.post('/recuperarpassword', recuperarPassword)
 
@@ -14,7 +16,13 @@ router.get('/recuperarpassword/:token', comprobarTokenPassword)
 
 router.post('/nuevopassword/:token', crearNuevoPassword)
 
-// Ruta al login
+// Ruta intermedia    
+    // Ruta al login
 router.post('/veterinario/login', login)
+
+// Rutas privadas
+
+    // Ruta al perfil
+router.get('/perfil', verificarTokenJWT,perfil)
 
 export default router

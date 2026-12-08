@@ -224,6 +224,21 @@ const login = async(req, res)=>{
     }
 }
 
+// Mostrar el perfil
+const perfil = (req, res)=>{
+    try {
+        // Paso 1
+        // Paso 2
+        // Paso 3
+        const {token, confirmarEmail, createAt, updateAt, __v, ... datosPerfil} = req.veterinarioHeader
+        // Paso 4
+        res.status(200).json(datosPerfil)
+
+    } catch (error) {
+        res.status(500).json({ msg: `Error en el servidor - ${error}` })
+    }
+}
+
 // Exportación nombrada
 export {
     registro,
@@ -231,5 +246,6 @@ export {
     recuperarPassword,
     comprobarTokenPassword,
     crearNuevoPassword,
-    login
+    login, 
+    perfil
 }
