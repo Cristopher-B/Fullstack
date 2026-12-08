@@ -1,4 +1,5 @@
 import { sendMailToRecoveryPassword, sendMailToRegister } from "../helpers/sendMail.js"
+import { crearTokenJWT } from "../middlewares/JWT.js"
 import Veterinario from "../models/Veterinario.js"
 
 const registro = async (req, res) => {
@@ -203,10 +204,19 @@ const login = async(req, res)=>{
 
         // Paso 3
         const {nombre, apellido, direccion, telefono, _id, rol} = veterinarioBD
+        
+        const token = crearTokenJWT(veterinarioBD._id, veterinarioBD.rol)
 
         // Paso 4
         res.status(200).json({
-            rol, nombre, apellido, direccion, telefono, _id, email:veterinarioBD.email
+            token, 
+            rol, 
+            nombre, 
+            apellido, 
+            direccion, 
+            telefono, 
+            _id, 
+            email:veterinarioBD.email
         })
 
     }catch(error){
