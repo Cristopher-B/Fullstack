@@ -5,7 +5,7 @@ const storeAuth = create(
     // Agregar persistencia para guardar el inicio de sesion aun cuando cambie de páginas
     persist(
         (set) => ({
-            token: 0,
+            token: null,
             rol: null,
             setToken: (token) => set({ token }),
             setRol: (rol) => set({ rol }),

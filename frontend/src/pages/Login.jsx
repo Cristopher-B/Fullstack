@@ -8,6 +8,8 @@ import { ToastContainer } from 'react-toastify';
 import { useFetch } from "../hooks/useFetch";
 import { useNavigate } from "react-router"
 
+import storeAuth from "../context/storeAuth";
+
 
 
 const Login = () => {
@@ -17,14 +19,18 @@ const Login = () => {
     const navigate = useNavigate()
     const { register, handleSubmit, formState: { errors } } = useForm()
     const { fetchDataBackend, loading } = useFetch();
+    
+    const setToken = storeAuth((state)=>state.setToken)
+    const setRol = storeAuth((state)=>state.setTRol)
 
     const loginUser = async (dataForm) => {
         const url = `${import.meta.env.VITE_BACKEND_URL}/veterinario/login`
         const response = await fetchDataBackend(url, dataForm, "POST")
 
-         
-
+        console.log(response)
         if (response){
+            setToken(response.token)
+            setRol(response.rol)
             navigate("/dashboard")
         }
     }
