@@ -7,16 +7,16 @@ import mongoose from "mongoose"
 const registro = async (req, res) => {
     try {
         // Paso 1
-            // Obtener los datos
+        // Obtener los datos
         const { email, password } = req.body
 
         // Paso 2
-            // Validaciones
+        // Validaciones
         if (Object.values(req.body).includes("")) {
             return res.status(400).json({ msg: "Debe llenar todos los campos" })
         }
 
-            // Verificar si existe el email
+        // Verificar si existe el email
         const verificarEmailBD = await Veterinario.findOne({ email })
 
         if (verificarEmailBD) {
@@ -25,22 +25,22 @@ const registro = async (req, res) => {
 
         // Paso 3
 
-            // Instanciar
+        // Instanciar
         const nuevoVeterinario = new Veterinario(req.body)
 
-            // Cifrar contraseña
+        // Cifrar contraseña
         nuevoVeterinario.password = await nuevoVeterinario.encryptPassword(password)
 
-            // Generar token, y enviar un correo
+        // Generar token, y enviar un correo
         const token = nuevoVeterinario.createToken()
         await sendMailToRegister(email, token)
 
-            // Guardar en la BD
+        // Guardar en la BD
         await nuevoVeterinario.save()
 
         // Paso 4
 
-            // Respuesta
+        // Respuesta
         res.status(201).json({ msg: "Revisa tu correo para confirmar tu cuenta" })
 
     } catch (error) {
@@ -50,29 +50,29 @@ const registro = async (req, res) => {
 }
 
 // Confirmar cuenta
-const confirmarMail = async (req, res) =>{
-    try{
+const confirmarMail = async (req, res) => {
+    try {
         // Paso 1 - Obtener datos
-        const {token} = req.params
+        const { token } = req.params
 
         // Paso 2 - Validaciones
-            // Verificar token 
-        const veterinarioBD = await Veterinario.findOne({token})
-        if (!veterinarioBD) return res.status(404).json({msg: "Token invalido o cuenta ya confirmada"})
-        
+        // Verificar token 
+        const veterinarioBD = await Veterinario.findOne({ token })
+        if (!veterinarioBD) return res.status(404).json({ msg: "Token invalido o cuenta ya confirmada" })
+
         // Paso 3 - Logica
-            // Cambiar el token
+        // Cambiar el token
         veterinarioBD.token = null
-            // Cambiar confirmar email
+        // Cambiar confirmar email
         veterinarioBD.confirmarEmail = true
-            // Guardar
+        // Guardar
         await veterinarioBD.save()
 
         // Paso 4 - Respuesta
-        res.status(200).json({msg: "Cuenta confirmada correctamente"})
-            
+        res.status(200).json({ msg: "Cuenta confirmada correctamente" })
 
-    }catch(error){
+
+    } catch (error) {
         console.log(error)
     }
 }
@@ -175,64 +175,64 @@ const crearNuevoPassword = async (req, res) => {
     }
 };
 
-const login = async(req, res)=>{
-    try{
+const login = async (req, res) => {
+    try {
         // Paso 1
-        const {email, password} = req.body
-        
+        const { email, password } = req.body
+
         // Paso 2
-        
-            // Campos vacios
+
+        // Campos vacios
         if (Object.values(req.body).includes("")) {
             return res.status(400).json({ msg: "Debe llenar todos los campos" })
         }
 
-            // Correo en la base de datos
+        // Correo en la base de datos
         const veterinarioBD = await Veterinario.findOne({ email })
         if (!veterinarioBD) {
             return res.status(404).json({ msg: "El usuario no se encuentra registrado" })
         }
 
-            // Comprobar que este verificado el correo
-        if(!veterinarioBD.confirmarEmail) {
-            return res.status(403).json({msg: "Debes verificar tu cuenta antes de iniciar sesion"})
+        // Comprobar que este verificado el correo
+        if (!veterinarioBD.confirmarEmail) {
+            return res.status(403).json({ msg: "Debes verificar tu cuenta antes de iniciar sesion" })
         }
-        
-            // La contraseña coincide
-        const verificarPassword= await veterinarioBD.matchPassword(password)
-        if(!verificarPassword) {
-            return res.status(401).json({msg: "El password no es correcto"})
+
+        // La contraseña coincide
+        const verificarPassword = await veterinarioBD.matchPassword(password)
+        if (!verificarPassword) {
+            return res.status(401).json({ msg: "El password no es correcto" })
         }
 
         // Paso 3
-        const {nombre, apellido, direccion, telefono, _id, rol} = veterinarioBD
-        
+        const { nombre, apellido, direccion, telefono, _id, rol } = veterinarioBD
+
         const token = crearTokenJWT(veterinarioBD._id, veterinarioBD.rol)
 
         // Paso 4
         res.status(200).json({
-            token, 
-            rol, 
-            nombre, 
-            apellido, 
-            direccion, 
-            telefono, 
-            _id, 
-            email:veterinarioBD.email
+            token,
+            rol,
+            nombre,
+            apellido,
+            direccion,
+            telefono,
+            _id,
+            email: veterinarioBD.email
         })
 
-    }catch(error){
-        res.status(500).json({msg:`Error en el servidor - ${error}`})
+    } catch (error) {
+        res.status(500).json({ msg: `Error en el servidor - ${error}` })
     }
 }
 
 // Mostrar el perfil
-const perfil = (req, res)=>{
+const perfil = (req, res) => {
     try {
         // Paso 1
         // Paso 2
         // Paso 3
-        const {token, confirmarEmail, createAt, updateAt, __v, ... datosPerfil} = req.veterinarioHeader
+        const { token, confirmarEmail, createAt, updateAt, __v, ...datosPerfil } = req.veterinarioHeader
         // Paso 4
         res.status(200).json(datosPerfil)
 
@@ -245,36 +245,39 @@ const perfil = (req, res)=>{
 const actualizarPerfil = async (req, res) => {
     try {
         // Paso 1
-        const {id} = req.params
+        const { id } = req.params
 
-        const {nombre, apellido, direccion, celular, email} = req.body
+        const { nombre, apellido, direccion, celular, email } = req.body
         // Paso 2
-            // Coincida el id y sea valido
-        if (!mongoose.Types.ObjectId.isValid(id)) {return res.status(400).json({msg: `ID invalido: ${id}`})}    
+        // Coincida el id y sea valido
+        if (!mongoose.Types.ObjectId.isValid(id)) { return res.status(400).json({ msg: `ID invalido: ${id}` }) }
 
-            // Funcion que da el usuario de la BD o undefined
+        // Funcion que da el usuario de la BD o undefined
         const veterinarioBD = await Veterinario.findById(id)
-        if (!veterinarioBD) {return res.status(404).json({msg: `No existe el veterinario con ID: ${id}`})}
+        if (!veterinarioBD) { return res.status(404).json({ msg: `No existe el veterinario con ID: ${id}` }) }
 
-            // Campos vacios
+        // Campos vacios
         if (Object.values(req.body).includes("")) {
             return res.status(400).json({ msg: "Debe llenar todos los campos" })
         }
 
-            // Validar el correo
-        if (veterinarioBD.email === email){
-            return res.status(400).json({msg: `Ya existe un correo registrado`})
-        }        
+        // Validar el correo
+        if (veterinarioBD.email !== email) {
+            const emailExistente = await Veterinario.findOne({ email })
+            if (emailExistente) {
+                return res.status(400).json({ msg: `Ya existe un correo registrado` })
+            }
+        }
 
         // Paso 3
-            // Si lo ingresado en nombre es nulo o undefined, le asigna el nombre que ya estaba guardado
+        // Si lo ingresado en nombre es nulo o undefined, le asigna el nombre que ya estaba guardado
         veterinarioBD.nombre = nombre ?? veterinarioBD.nombre
         veterinarioBD.apellido = apellido ?? veterinarioBD.apellido
         veterinarioBD.direccion = direccion ?? veterinarioBD.direccion
         veterinarioBD.celular = celular ?? veterinarioBD.celular
         veterinarioBD.email = email ?? veterinarioBD.email
 
-            // Guardar
+        // Guardar
         await veterinarioBD.save()
 
 
@@ -293,7 +296,7 @@ export {
     recuperarPassword,
     comprobarTokenPassword,
     crearNuevoPassword,
-    login, 
+    login,
     perfil,
     actualizarPerfil
 }

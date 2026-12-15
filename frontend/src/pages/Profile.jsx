@@ -31,7 +31,7 @@ const Profile = () => {
                 <div className='flex justify-around gap-x-8 flex-wrap gap-y-8 md:flex-nowrap my-4'>
 
                 
-                {/* Fomrulario perfil */}
+                {/* Formulario perfil */}
                 <div className='w-full md:w-1/2'>
                     <FormProfile />
                 </div>
