@@ -2,6 +2,8 @@ import { sendMailToRecoveryPassword, sendMailToRegister } from "../helpers/sendM
 import { crearTokenJWT } from "../middlewares/JWT.js"
 import Veterinario from "../models/Veterinario.js"
 
+import mongoose from "mongoose"
+
 const registro = async (req, res) => {
     try {
         // Paso 1
@@ -239,6 +241,51 @@ const perfil = (req, res)=>{
     }
 }
 
+// Actualizar el perfil
+const actualizarPerfil = async (req, res) => {
+    try {
+        // Paso 1
+        const {id} = req.params
+
+        const {nombre, apellido, direccion, celular, email} = req.body
+        // Paso 2
+            // Coincida el id y sea valido
+        if (!mongoose.Types.ObjectId.isValid(id)) {return res.status(400).json({msg: `ID invalido: ${id}`})}    
+
+            // Funcion que da el usuario de la BD o undefined
+        const veterinarioBD = await Veterinario.findById(id)
+        if (!veterinarioBD) {return res.status(404).json({msg: `No existe el veterinario con ID: ${id}`})}
+
+            // Campos vacios
+        if (Object.values(req.body).includes("")) {
+            return res.status(400).json({ msg: "Debe llenar todos los campos" })
+        }
+
+            // Validar el correo
+        if (veterinarioBD.email === email){
+            return res.status(400).json({msg: `Ya existe un correo registrado`})
+        }        
+
+        // Paso 3
+            // Si lo ingresado en nombre es nulo o undefined, le asigna el nombre que ya estaba guardado
+        veterinarioBD.nombre = nombre ?? veterinarioBD.nombre
+        veterinarioBD.apellido = apellido ?? veterinarioBD.apellido
+        veterinarioBD.direccion = direccion ?? veterinarioBD.direccion
+        veterinarioBD.celular = celular ?? veterinarioBD.celular
+        veterinarioBD.email = email ?? veterinarioBD.email
+
+            // Guardar
+        await veterinarioBD.save()
+
+
+        // Paso 4
+        res.status(200).json(veterinarioBD)
+
+    } catch (error) {
+        res.status(500).json({ msg: `Error en el servidor - ${error}` })
+    }
+}
+
 // Exportación nombrada
 export {
     registro,
@@ -247,5 +294,6 @@ export {
     comprobarTokenPassword,
     crearNuevoPassword,
     login, 
-    perfil
+    perfil,
+    actualizarPerfil
 }

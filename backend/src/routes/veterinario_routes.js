@@ -1,5 +1,5 @@
 import {Router} from 'express'
-import {registro, confirmarMail, recuperarPassword, comprobarTokenPassword, crearNuevoPassword, login, perfil} from '../controllers/veterinario_controller.js'
+import {registro, confirmarMail, recuperarPassword, comprobarTokenPassword, crearNuevoPassword, login, perfil, actualizarPerfil} from '../controllers/veterinario_controller.js'
 import { verificarTokenJWT } from '../middlewares/JWT.js'
 
 const router = Router()
@@ -24,5 +24,8 @@ router.post('/veterinario/login', login)
 
     // Ruta al perfil
 router.get('/perfil', verificarTokenJWT,perfil)
+
+    // Actualizar perfil
+router.put('/actualizarperfil/:id', verificarTokenJWT, actualizarPerfil)
 
 export default router
