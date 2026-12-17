@@ -1,6 +1,5 @@
 import mongoose from 'mongoose'
 import bcrypt from 'bcrypt'
-import { randomBytes } from 'node:crypto'
 
 const { Schema, model } = mongoose
 
@@ -100,13 +99,6 @@ pacienteSchema.methods.encryptPassword = async function (passwordUser) {
 pacienteSchema.methods.matchPassword = async function (passwordUser) {
     const response = await bcrypt.compare(passwordUser, this.password)
     return response
-}
-
-// Metodo para crear un token (OTP) para el correo no JWT
-pacienteSchema.methods.createToken = function () {
-    const tokenGenerado = randomBytes(2).toString('hex').toUpperCase()
-    this.token = tokenGenerado
-    return tokenGenerado
 }
 
 export default model('Paciente', pacienteSchema)
