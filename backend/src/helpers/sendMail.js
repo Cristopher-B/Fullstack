@@ -23,20 +23,40 @@ const sendMailToRecoveryPassword = (userMail, token) => {
 
     return sendMail(
         userMail,
-        "Recupera tu contraseña",
+        "Recuperar contraseña",
         `
             <h1>SMARTVET - 🐶 😺</h1>
-            <p>Has solicitado restablecer tu contraseña.</p>
+            <p>Hemos recibido una solicitud para restablecer tu contraseña.</p>
+            <p>Haz clic aqui para restablecer tu contraseña</p>
             <a href="${process.env.URL_FRONTEND}/reset/${token}">
             Clic para restablecer tu contraseña
             </a>
             <hr>
             <footer>El equipo de SMARTVET te da la más cordial bienvenida.</footer>
         `
-        )
+    )
+}
+
+// Email para enviar al propietario de la mascota
+const sendMailToOwner = (userMail, password) => {
+
+    return sendMail(
+        userMail,
+        "Mascota ingresada correctamente",
+        `
+            <h1>SMARTVET - 🐶 😺</h1>
+            <p>Tu mascota ha sido ingresada correctamente</p>
+            <p>Tus credenciales de acceso:</p>
+            <p><strong>Contraseña:</strong> ${password}</p>
+            <a href="${process.env.URL_BACKEND}login">Iniciar sesión</a>
+            <hr>
+            <footer>El equipo de SMARTVET te da la más cordial bienvenida.</footer>
+        `
+    )
 }
 
 export {
     sendMailToRegister,
-    sendMailToRecoveryPassword
+    sendMailToRecoveryPassword,
+    sendMailToOwner
 }
